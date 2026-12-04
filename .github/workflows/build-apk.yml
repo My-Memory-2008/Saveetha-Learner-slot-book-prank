@@ -122,7 +122,6 @@
 
 
 
-
 name: Build Android APK
 
 on:
@@ -149,6 +148,15 @@ jobs:
       - name: Checkout Source Code
         uses: actions/checkout@v4
 
+      # DEBUG STEP: List files to confirm location
+      - name: Debug File Structure
+        run: |
+          echo "Current Directory: $(pwd)"
+          echo "Files in Root:"
+          ls -la
+          echo "Checking for Capacitor Config..."
+          find . -name "capacitor.config.*"
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -172,18 +180,28 @@ jobs:
       - name: Install Project Dependencies
         run: npm install
 
-      # NEW STEP: Update Configuration with Unique Package Name and App Name
+      # UPDATED STEP: Dynamic Config Update
       - name: Configure App Identity
         run: |
-          # Update capacitor.config.ts
-          sed -i "s/appId: '.*'/appId: '${{ github.event.inputs.package_name }}'/" capacitor.config.ts
-          sed -i "s/appName: '.*'/appName: '${{ github.event.inputs.app_name }}'/" capacitor.config.ts
+          CONFIG_FILE="capacitor.config.json"
+          
+          echo "Updating configuration in: $CONFIG_FILE"
+
+          # Update appId in JSON (handles both "appId": "value" formats)
+          sed -i "s/\"appId\": *\"[^\"]*\"/\"appId\": \"${{ github.event.inputs.package_name }}\"/" $CONFIG_FILE
+          
+          # Update appName in JSON
+          sed -i "s/\"appName\": *\"[^\"]*\"/\"appName\": \"${{ github.event.inputs.app_name }}\"/" $CONFIG_FILE
           
           # Update android/app/build.gradle
           sed -i "s/applicationId \".*\"/applicationId \"${{ github.event.inputs.package_name }}\"/" android/app/build.gradle
           
           # Update strings.xml for the visible App Name
           sed -i "s/<string name=\"app_name\">.*<\/string>/<string name=\"app_name\">${{ github.event.inputs.app_name }}<\/string>/" android/app/src/main/res/values/strings.xml
+
+          # Verify changes
+          echo "Updated Capacitor Config:"
+          cat $CONFIG_FILE
 
       - name: Copy Assets & Sync Capacitor
         run: npx cap sync android
