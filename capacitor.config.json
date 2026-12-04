@@ -1,9 +1,9 @@
 {
   "appId": "com.mycompany.app",
-  "appName": "Saveetha Slot Booker",
+  "appName": "Saveetha Room Free",
   "webDir": "www",
   "server": {
-    "url": "https://saveetha-learner-slot-book-prank.pages.dev/",
+    "url": "https://saveetha-roomfree-checker.pages.dev/",
     "cleartext": true
   }
 }
