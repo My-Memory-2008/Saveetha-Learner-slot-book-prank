@@ -64,13 +64,82 @@
 
 
 
+# name: Build Android APK
+
+# on:
+#   push:
+#     branches:
+#       - main
+#   workflow_dispatch:
+
+# jobs:
+#   build:
+#     runs-on: ubuntu-latest
+
+#     steps:
+#       - name: Checkout Source Code
+#         uses: actions/checkout@v4
+
+#       - name: Set up Node.js
+#         uses: actions/setup-node@v4
+#         with:
+#           node-version: 22 # FIX: Upgraded from 20 to 22 to satisfy Capacitor CLI requirements
+
+#       - name: Set up Java JDK 21
+#         uses: actions/setup-java@v4
+#         with:
+#           java-version: '21'
+#           distribution: 'zulu'
+#           cache: 'gradle'
+
+#       - name: Accept Android SDK Licenses Natively
+#         run: |
+#           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses
+
+#       - name: Install Required Android Components
+#         run: |
+#           $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+#       - name: Install Project Dependencies
+#         run: npm install
+
+#       - name: Copy Assets & Sync Capacitor
+#         run: npx cap sync android
+
+#       - name: Build APK with Gradle
+#         run: |
+#           cd android
+#           chmod +x gradlew
+#           ./gradlew assembleDebug
+
+#       - name: Upload Finished APK
+#         uses: actions/upload-artifact@v4
+#         with:
+#           name: app-debug-apk
+#           path: android/app/build/outputs/apk/debug/app-debug.apk
+
+
+
+
+
+
 name: Build Android APK
 
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
+    inputs:
+      website_url:
+        description: 'The URL of the website to convert'
+        required: true
+        type: string
+      app_name:
+        description: 'The name of the App'
+        required: true
+        type: string
+      package_name:
+        description: 'Unique Package Name (e.g., com.myapp.site1)'
+        required: true
+        type: string
 
 jobs:
   build:
@@ -83,7 +152,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22 # FIX: Upgraded from 20 to 22 to satisfy Capacitor CLI requirements
+          node-version: 22
 
       - name: Set up Java JDK 21
         uses: actions/setup-java@v4
@@ -103,6 +172,19 @@ jobs:
       - name: Install Project Dependencies
         run: npm install
 
+      # NEW STEP: Update Configuration with Unique Package Name and App Name
+      - name: Configure App Identity
+        run: |
+          # Update capacitor.config.ts
+          sed -i "s/appId: '.*'/appId: '${{ github.event.inputs.package_name }}'/" capacitor.config.ts
+          sed -i "s/appName: '.*'/appName: '${{ github.event.inputs.app_name }}'/" capacitor.config.ts
+          
+          # Update android/app/build.gradle
+          sed -i "s/applicationId \".*\"/applicationId \"${{ github.event.inputs.package_name }}\"/" android/app/build.gradle
+          
+          # Update strings.xml for the visible App Name
+          sed -i "s/<string name=\"app_name\">.*<\/string>/<string name=\"app_name\">${{ github.event.inputs.app_name }}<\/string>/" android/app/src/main/res/values/strings.xml
+
       - name: Copy Assets & Sync Capacitor
         run: npx cap sync android
 
@@ -115,5 +197,5 @@ jobs:
       - name: Upload Finished APK
         uses: actions/upload-artifact@v4
         with:
-          name: app-debug-apk
+          name: ${{ github.event.inputs.app_name }}-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
