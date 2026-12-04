@@ -1,6 +1,6 @@
 {
   "appId": "com.mycompany.app",
-  "appName": "My App",
+  "appName": "Saveetha Slot Booker",
   "webDir": "www",
   "server": {
     "url": "https://saveetha-learner-slot-book-prank.pages.dev/",
