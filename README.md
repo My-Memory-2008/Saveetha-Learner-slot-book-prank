@@ -3,6 +3,9 @@ this is made for to go inside the exam hall as slots gets booked rapidly and the
 https://my-memory-2008.github.io/Saveetha-Learner-slot-book-prank/
 
 
+And also we can make our own apk file , which i can use to create apps , we are creating apps in here.
+
+
 
 
 
