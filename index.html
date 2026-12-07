@@ -1947,6 +1947,45 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 10);
     });
 });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                 // ✅ HANDLE BACK NAVIGATION FROM EVENT PAGE
+    document.addEventListener('DOMContentLoaded', () => {
+        
+        // Check if we arrived here via our custom navigation
+        const currentState = history.state;
+        
+        // If no state exists (direct load), push a dummy state so Back works
+        if (!currentState || currentState.page !== 'event') {
+            history.replaceState({ page: 'event' }, '', window.location.pathname);
+        }
+
+        // Listen for Back button press
+        window.addEventListener('popstate', (event) => {
+            if (event.state && event.state.page === 'schedule') {
+                // Go back to schedule page
+                window.location.href = 'schedule.html';
+            } else {
+                // Default back behavior or close app
+                window.history.back();
+            }
+        });
+    });
+
+
+                
                 
         </script>
         
