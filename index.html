@@ -24,7 +24,7 @@
     <!-- 3. Your Custom Styles -->
     <link rel="stylesheet" href="styles.css">
 
-
+<link
 
         
 <link rel="manifest" href="/manifest.webmanifest">
@@ -218,6 +218,21 @@
 
 <style>
 /* ===== TIMELINE WRAPPER ===== */
+
+
+
+/* Prevents browser native gestures from conflicting with app-like swipes */
+html, body {
+    overscroll-behavior-x: none;
+    touch-action: pan-y; /* Allows vertical scroll, but gives us control over horizontal */
+}
+
+
+
+
+
+
+        
 .timeline {
     position: relative;
     margin-left: 20px;
