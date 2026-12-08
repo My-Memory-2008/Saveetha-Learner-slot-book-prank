@@ -221,11 +221,6 @@
 
 
 
-/* Prevents browser native gestures from conflicting with app-like swipes */
-html, body {
-    overscroll-behavior-x: none;
-    touch-action: pan-y; /* Allows vertical scroll, but gives us control over horizontal */
-}
 
 
 
@@ -297,6 +292,16 @@ html, body {
 .feedback-stars .star.disabled {
     cursor: default;
 }
+
+
+
+        /* Prevents browser native gestures from conflicting with app-like swipes */
+html, body {
+    overscroll-behavior-x: none;
+    touch-action: pan-y; /* Allows vertical scroll, but gives us control over horizontal */
+}
+
+        
 </style>
 
 
@@ -1976,28 +1981,39 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
-                 // ✅ HANDLE BACK NAVIGATION FROM EVENT PAGE
-    document.addEventListener('DOMContentLoaded', () => {
-        
-        // Check if we arrived here via our custom navigation
-        const currentState = history.state;
-        
-        // If no state exists (direct load), push a dummy state so Back works
-        if (!currentState || currentState.page !== 'event') {
-            history.replaceState({ page: 'event' }, '', window.location.pathname);
-        }
+  document.addEventListener('DOMContentLoaded', () => {
+    // --- SWIPE TO GO BACK LOGIC ---
+    let touchStartX = 0;
+    let touchStartY = 0;
+    const minSwipeDistance = 50; // Minimum pixels to trigger back
+    const maxVerticalTolerance = 30; // Ignore if swipe is too diagonal/vertical
 
-        // Listen for Back button press
-        window.addEventListener('popstate', (event) => {
-            if (event.state && event.state.page === 'schedule') {
-                // Go back to schedule page
-                window.location.href = 'schedule.html';
-            } else {
-                // Default back behavior or close app
+    document.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+        touchStartY = e.changedTouches[0].screenY;
+    }, { passive: true });
+
+    document.addEventListener('touchend', (e) => {
+        const touchEndX = e.changedTouches[0].screenX;
+        const touchEndY = e.changedTouches[0].screenY;
+        
+        const diffX = touchEndX - touchStartX;
+        const diffY = Math.abs(touchEndY - touchStartY);
+
+        // Check if it's a RIGHTWARD swipe (going back) 
+        // AND not too vertical (prevents accidental scrolls from triggering back)
+        if (diffX > minSwipeDistance && diffY < maxVerticalTolerance) {
+            // Optional: Only allow swipe-back from left edge (like iOS)
+            // Remove the '&& touchStartX < 100' condition if you want full-screen swipe
+            if (touchStartX < 150) { 
                 window.history.back();
             }
-        });
-    });
+        }
+    }, { passive: true });
+
+    // --- YOUR EXISTING TIMELINE & OTP LOGIC GOES HERE ---
+    // (Paste the schedule/timeline code we discussed previously below this line)
+});
 
 
                 
