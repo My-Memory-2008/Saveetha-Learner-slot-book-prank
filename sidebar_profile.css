@@ -1,0 +1,129 @@
+.sb-sidenav > .sb-sidenav-menu {
+    min-height: 0;
+}
+
+.sidebar-profile-footer {
+    flex: 0 0 auto;
+    margin-top: auto;
+    overflow: hidden;
+    position: relative;
+    z-index: 1;
+}
+
+.sidebar-profile-heading {
+    margin-bottom: 0.5rem;
+}
+
+.sidebar-profile {
+    min-width: 0;
+}
+
+.sidebar-profile-loading {
+    align-items: center;
+    display: flex;
+    gap: 0.5rem;
+    min-height: 52px;
+    font-size: 0.8rem;
+}
+
+.sidebar-profile-row {
+    align-items: center;
+    display: flex;
+    gap: 0.65rem;
+    min-width: 0;
+}
+
+.sidebar-profile-avatar {
+    align-items: center;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    display: flex;
+    flex: 0 0 52px;
+    height: 52px;
+    justify-content: center;
+    overflow: hidden;
+    width: 52px;
+}
+
+.sidebar-profile-photo {
+    display: block;
+    height: 52px;
+    object-fit: cover;
+    width: 52px;
+}
+
+.sidebar-profile-placeholder {
+    align-items: center;
+    color: rgba(255, 255, 255, 0.65);
+    display: flex;
+    font-size: 1.35rem;
+    height: 100%;
+    justify-content: center;
+    width: 100%;
+}
+
+.sidebar-profile-identity {
+    flex: 1 1 auto;
+    line-height: 1.25;
+    min-width: 0;
+}
+
+.sidebar-profile-username,
+.sidebar-profile-name,
+.sidebar-profile-ref {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.sidebar-profile-username {
+    color: rgba(255, 255, 255, 0.95);
+    font-size: 0.84rem;
+    font-weight: 600;
+}
+
+.sidebar-profile-name {
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 0.76rem;
+    margin-top: 0.12rem;
+}
+
+.sidebar-profile-ref {
+    color: rgba(255, 255, 255, 0.58);
+    font-size: 0.7rem;
+    margin-top: 0.1rem;
+}
+
+.sidebar-profile-label {
+    font-weight: 600;
+}
+
+.sidebar-profile-error {
+    align-items: center;
+    color: rgba(255, 255, 255, 0.7);
+    display: flex;
+    font-size: 0.7rem;
+    gap: 0.2rem;
+    margin-top: 0.45rem;
+}
+
+.sidebar-profile-retry {
+    color: #9ec5fe;
+    font-size: inherit;
+    padding: 0;
+    text-decoration: underline;
+}
+
+.sidebar-profile-retry:hover,
+.sidebar-profile-retry:focus {
+    color: #cfe2ff;
+}
+
+.sidebar-profile-noscript,
+.sidebar-profile-guest {
+    overflow-wrap: anywhere;
+}
+
+.sidebar-profile [hidden] {
+    display: none !important;
+}
