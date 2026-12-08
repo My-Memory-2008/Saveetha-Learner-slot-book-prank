@@ -876,6 +876,119 @@ document.addEventListener('DOMContentLoaded', function () {
                     });
                 }
             });
+
+
+
+
+
+
+
+
+
+
+
+
+document.addEventListener('DOMContentLoaded', () => {
+    // 1. Find all date links (they appear in pairs: Number then Day)
+    const dateLinks = Array.from(document.querySelectorAll('a[href*="people_schedule/?year=2026&month=12"]'));
+    
+    // 2. Group them into pairs and wrap in a horizontal container
+    for (let i = 0; i < dateLinks.length; i += 2) {
+        const numLink = dateLinks[i];
+        const dayLink = dateLinks[i + 1];
+        
+        if (!numLink || !dayLink) continue;
+
+        // Create wrapper div
+        const wrapper = document.createElement('div');
+        wrapper.className = 'date-strip-item';
+        
+        // Move both links inside the wrapper
+        wrapper.appendChild(numLink);
+        wrapper.appendChild(dayLink);
+        
+        // Insert wrapper where the number link used to be
+        numLink.parentNode.insertBefore(wrapper, numLink);
+    }
+
+    // 3. Apply Horizontal Layout Styles Dynamically
+    const style = document.createElement('style');
+    style.textContent = `
+        /* Container for the whole week strip */
+        .date-strip-container {
+            display: flex !important;
+            justify-content: center !important;
+            gap: 1rem !important;
+            padding: 1rem 0 !important;
+            overflow-x: auto !important;
+        }
+
+        /* Wrapper for each individual day (Number + Name) */
+        .date-strip-item {
+            display: flex !important;
+            flex-direction: column !important; /* Stacks Number over Name */
+            align-items: center !important;
+            text-align: center !important;
+            min-width: 3rem !important;
+            text-decoration: none !important;
+            border-radius: 50% !important;
+            padding: 0.5rem !important;
+            transition: background 0.2s !important;
+        }
+
+        /* Style the Number Link */
+        .date-strip-item a:first-child {
+            font-size: 1.1rem !important;
+            font-weight: 600 !important;
+            color: #212529 !important;
+            text-decoration: none !important;
+            line-height: 1.2 !important;
+        }
+
+        /* Style the Day Name Link */
+        .date-strip-item a:last-child {
+            font-size: 0.7rem !important;
+            font-weight: 600 !important;
+            color: #6c757d !important;
+            text-transform: uppercase !important;
+            text-decoration: none !important;
+            margin-top: 2px !important;
+        }
+
+        /* Active/Current Day Highlight */
+        .date-strip-item.active {
+            background-color: rgba(13, 110, 253, 0.1) !important;
+        }
+        .date-strip-item.active a {
+            color: #0d6efd !important;
+            font-weight: 700 !important;
+        }
+    `;
+    document.head.appendChild(style);
+
+    // 4. Wrap the entire date section in a flex container
+    // Find the parent that holds all these date links (usually a div or td)
+    if (dateLinks.length > 0) {
+        const firstWrapper = dateLinks[0].parentNode.querySelector('.date-strip-item') || dateLinks[0].parentNode;
+        const parentContainer = firstWrapper.parentNode;
+        
+        // Only wrap if not already wrapped
+        if (!parentContainer.classList.contains('date-strip-container')) {
+            parentContainer.classList.add('date-strip-container');
+        }
+    }
+
+    // 5. Highlight Current Day (Dec 7)
+    const allItems = document.querySelectorAll('.date-strip-item');
+    allItems.forEach(item => {
+        if (item.textContent.includes('7') && item.textContent.includes('MON')) {
+            item.classList.add('active');
+        }
+    });
+});
+
+
+                
         </script>
         
     
