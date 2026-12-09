@@ -20,74 +20,32 @@
 
 
         <style>
-    /* --- CALENDAR STRIP STYLES --- */
 
-    /* 1. The main container holding the dates */
-    .people-schedule-dates {
-        display: flex !important;
-        flex-direction: row !important; /* Force Horizontal */
-        justify-content: space-between !important;
-        align-items: center !important;
-        width: 100% !important;
-        gap: 5px !important; /* Space between days */
-    }
 
-    /* 2. The individual day links (Number & Day Name) */
-    .people-schedule-dates > a.flex-fill {
-        display: flex !important;
-        flex-direction: column !important; /* Stack Number over Name */
-        align-items: center !important;
-        justify-content: center !important;
-        text-align: center !important;
-        flex: 1 1 0 !important; /* Equal width columns */
-        min-width: 40px !important;
-        padding: 8px 0 !important;
-        
-        
-        line-height: 1.0 !important;
-    }
 
-    /* 3. Style the Date Number (e.g., "7") */
-    .people-schedule-dates > a.flex-fill {
-        font-size: 1.1rem !important;
-        font-weight: 600 !important;
-        color: #212529 !important;
-        text-decoration: none !important;
-    }
+                /* Force horizontal layout for date strip ONLY */
+.people-schedule-dates {
+  display: flex !important;
+  flex-direction: row !important; /* Critical fix: overrides default block behavior */
+  align-items: center !important;
+  gap: 8px !important; /* Space between days (adjust as needed) */
+}
 
-    /* 4. Style the Day Name (e.g., "MON") - Target the <br> sibling */
-    .people-schedule-dates > a.flex-fill br {
-        display: block !important;
-        content: "" !important;
-        margin-bottom: 1px !important;
-    }
+/* Keep your existing color/active styling intact */
+.people-schedule-dates > a.flex-fill {
+  flex: 1 1 0 !important; /* Equal width distribution */
+  min-width: 45px !important; /* Prevents text squishing */
+  padding: 6px 0 !important;
+  border-radius: 8px !important; /* Rounded corners for inactive days */
+}
 
-    /* Since the HTML uses "7<br>MON" inside one link, 
-       we style the text after the break using a pseudo-element approach 
-       or just rely on the column flex direction above. 
-       
-       However, looking at your HTML: 
-       <a ...> 7<br>MON </a>
-       
-       The flex-direction: column handles the stacking perfectly.
-       We just need to ensure the text colors are right. */
-
-    /* 5. Active/Current Day Highlight (Blue) */
-    /* Your HTML adds 'text-primary fw-bold' class to the active link */
-    .people-schedule-dates > a.flex-fill.text-primary {
-        
-        color: #0d6efd !important;
-        font-weight: 400 !important;
-        
-        width: 50px !important;
-        height: 50px !important;
-        
-    }
-
-    /* Optional: Hover effect for non-active days */
-    .people-schedule-dates > a.flex-fill:not(.text-primary):hover {
-        background-color: #f8f9fa !important;
-    }
+/* Preserve active day circle shape WITHOUT altering colors */
+.people-schedule-dates > a.flex-fill.text-primary {
+  border-radius: 50% !important; /* Maintains circular active state */
+  width: 52px !important;
+  height: 52px !important;
+  flex: none !important; /* Stops stretching */
+}
 
 </style>
 
