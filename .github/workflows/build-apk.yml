@@ -210,6 +210,11 @@ jobs:
           # Find the MainActivity.java file
           MAIN_ACTIVITY=$(find android/app/src/main/java -name "MainActivity.java")
           
+          if [ -z "$MAIN_ACTIVITY" ]; then
+            echo "Error: MainActivity.java not found!"
+            exit 1
+          fi
+
           # Create the temporary file with the new content
           cat > /tmp/MainActivity_new.java << 'EOF'
           package com.mycompany.app;
@@ -241,7 +246,7 @@ jobs:
                               ViewGroup.LayoutParams.MATCH_PARENT
                       ));
 
-                      ViewGroup parentView = (ViewGroup) webView.getParent();
+                      ViewGroup parentView = (Group) webView.getParent();
                       if (parentView != null) {
                           int index = parentView.indexOfChild(webView);
                           parentView.removeView(webView);
@@ -277,11 +282,16 @@ jobs:
           }
           EOF
 
-          # Replace the package name in the new file with the user's input
-          sed -i "s/package com.mycompany.app;/package $(echo ${{ github.event.inputs.package_name }} | sed 's/\./\//g');/" /tmp/MainActivity_new.java
+          # Convert package name to path format (com.example.app -> com/example/app)
+          PACKAGE_PATH=$(echo "${{ github.event.inputs.package_name }}" | sed 's/\./\//g')
+          
+          # Replace the placeholder package in the new file with the actual package path
+          sed -i "s|package com/mycompany/app;|package ${PACKAGE_PATH};|" /tmp/MainActivity_new.java
           
           # Overwrite the original file
           cp /tmp/MainActivity_new.java $MAIN_ACTIVITY
+          
+          echo "Successfully updated MainActivity.java with package: ${{ github.event.inputs.package_name }}"
 
 
 
