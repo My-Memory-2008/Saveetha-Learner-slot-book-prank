@@ -215,7 +215,7 @@ jobs:
             exit 1
           fi
 
-          # Create the temporary file with the new content
+          # Create the temporary file with the corrected content
           cat > /tmp/MainActivity_new.java << 'EOF'
           package com.mycompany.app;
 
@@ -246,7 +246,8 @@ jobs:
                               ViewGroup.LayoutParams.MATCH_PARENT
                       ));
 
-                      ViewGroup parentView = (Group) webView.getParent();
+                      // FIXED: Changed (Group) to (ViewGroup)
+                      ViewGroup parentView = (ViewGroup) webView.getParent();
                       if (parentView != null) {
                           int index = parentView.indexOfChild(webView);
                           parentView.removeView(webView);
@@ -286,13 +287,13 @@ jobs:
           PACKAGE_PATH=$(echo "${{ github.event.inputs.package_name }}" | sed 's/\./\//g')
           
           # Replace the placeholder package in the new file with the actual package path
+          # Using | as separator to avoid issues with slashes in paths
           sed -i "s|package com/mycompany/app;|package ${PACKAGE_PATH};|" /tmp/MainActivity_new.java
           
           # Overwrite the original file
           cp /tmp/MainActivity_new.java $MAIN_ACTIVITY
           
           echo "Successfully updated MainActivity.java with package: ${{ github.event.inputs.package_name }}"
-
 
 
       
