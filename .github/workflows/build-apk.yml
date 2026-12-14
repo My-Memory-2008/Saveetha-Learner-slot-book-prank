@@ -309,6 +309,51 @@ jobs:
       - name: Copy Assets & Sync Capacitor
         run: npx cap sync android
 
+
+       # NEW STEP: Forcefully Replace Default Icons with Custom Logo
+      - name: Inject Custom App Icon
+        run: |
+          echo "Replacing default Android icons with custom logo..."
+          
+          # Ensure the resources folder and icon exist
+          if [ ! -f "resources/icon.png" ]; then
+            echo "Error: resources/icon.png not found in repository!"
+            exit 1
+          fi
+
+          # Define the target directories for Android icons
+          ICON_DIRS=(
+            "android/app/src/main/res/mipmap-mdpi"
+            "android/app/src/main/res/mipmap-hdpi"
+            "android/app/src/main/res/mipmap-xhdpi"
+            "android/app/src/main/res/mipmap-xxhdpi"
+            "android/app/src/main/res/mipmap-xxxhdpi"
+          )
+
+          # Install ImageMagick to resize the icon for different densities
+          sudo apt-get update && sudo apt-get install -y imagemagick
+
+          # Loop through each density folder and replace the icon
+          for dir in "${ICON_DIRS[@]}"; do
+            if [ -d "$dir" ]; then
+              # Determine target size based on folder name
+              case "$dir" in
+                *mdpi) SIZE=48 ;;
+                *hdpi) SIZE=72 ;;
+                *xhdpi) SIZE=96 ;;
+                *xxhdpi) SIZE=144 ;;
+                *xxxhdpi) SIZE=192 ;;
+              esac
+
+              # Resize and convert the icon to PNG, replacing ic_launcher.png
+              convert resources/icon.png -resize ${SIZE}x${SIZE} "$dir/ic_launcher.png"
+              echo "Updated icon in $dir (${SIZE}x${SIZE})"
+            fi
+          done
+          
+          echo "Icon replacement complete."
+
+      
       - name: Build APK with Gradle
         run: |
           cd android
