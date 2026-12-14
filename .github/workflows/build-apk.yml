@@ -295,7 +295,16 @@ jobs:
           
           echo "Successfully updated MainActivity.java with package: ${{ github.event.inputs.package_name }}"
 
-
+      - name: Prepare Custom Icon
+        run: |
+          mkdir -p resources
+          # Check if icon exists in repo, if not, try to download from input (optional)
+          if [ ! -f "resources/icon.png" ] && [ -n "${{ github.event.inputs.icon_url }}" ]; then
+            echo "Downloading custom icon..."
+            curl -L "${{ github.event.inputs.icon_url }}" -o resources/icon.png
+          elif [ ! -f "resources/icon.png" ]; then
+            echo "Warning: No custom icon found in resources/icon.png. Using default."
+          fi
       
       - name: Copy Assets & Sync Capacitor
         run: npx cap sync android
