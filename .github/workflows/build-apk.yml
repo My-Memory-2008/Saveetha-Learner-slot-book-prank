@@ -311,43 +311,43 @@ jobs:
 
 
        # NEW STEP: Forcefully Replace Default Icons with Custom Logo
-      - name: Inject Custom App Icon
+      - name: Inject Custom App Icon (Adaptive & Legacy)
         run: |
-          echo "Replacing default Android icons with custom logo..."
+          echo "Starting comprehensive icon replacement..."
           
-          # Ensure the resources folder and icon exist
           if [ ! -f "resources/icon.png" ]; then
-            echo "Error: resources/icon.png not found in repository!"
+            echo "Error: resources/icon.png not found!"
             exit 1
           fi
 
-          # Define the target directories for Android icons
-          ICON_DIRS=(
-            "android/app/src/main/res/mipmap-mdpi"
-            "android/app/src/main/res/mipmap-hdpi"
-            "android/app/src/main/res/mipmap-xhdpi"
-            "android/app/src/main/res/mipmap-xxhdpi"
-            "android/app/src/main/res/mipmap-xxxhdpi"
-          )
-
-          # Install ImageMagick to resize the icon for different densities
+          # Install ImageMagick
           sudo apt-get update && sudo apt-get install -y imagemagick
 
-          # Loop through each density folder and replace the icon
-          for dir in "${ICON_DIRS[@]}"; do
-            if [ -d "$dir" ]; then
-              # Determine target size based on folder name
-              case "$dir" in
-                *mdpi) SIZE=48 ;;
-                *hdpi) SIZE=72 ;;
-                *xhdpi) SIZE=96 ;;
-                *xxhdpi) SIZE=144 ;;
-                *xxxhdpi) SIZE=192 ;;
-              esac
+          # Define densities and their pixel sizes
+          declare -A SIZES=( ["mdpi"]=48 ["hdpi"]=72 ["xhdpi"]=96 ["xxhdpi"]=144 ["xxxhdpi"]=192 )
 
-              # Resize and convert the icon to PNG, replacing ic_launcher.png
-              convert resources/icon.png -resize ${SIZE}x${SIZE} "$dir/ic_launcher.png"
-              echo "Updated icon in $dir (${SIZE}x${SIZE})"
+          for density in "${!SIZES[@]}"; do
+            SIZE=${SIZES[$density]}
+            DIR="android/app/src/main/res/mipmap-${density}"
+            
+            if [ -d "$DIR" ]; then
+              # 1. Create a white background for the adaptive icon
+              convert -size ${SIZE}x${SIZE} xc:white "$DIR/ic_launcher_background.png"
+              
+              # 2. Resize the main logo for the foreground
+              convert resources/icon.png -resize ${SIZE}x${SIZE} -gravity center -extent ${SIZE}x${SIZE} "$DIR/ic_launcher_foreground.png"
+              
+              # 3. Also replace the legacy ic_launcher.png just in case
+              convert resources/icon.png -resize ${SIZE}x${SIZE} "$DIR/ic_launcher.png"
+              
+              # 4. Handle .webp files if they exist (Capacitor sometimes uses these)
+              if ls $DIR/*.webp 1> /dev/null 2>&1; then
+                convert resources/icon.png -resize ${SIZE}x${SIZE} "$DIR/ic_launcher.webp"
+                convert -size ${SIZE}x${SIZE} xc:white "$DIR/ic_launcher_background.webp"
+                convert resources/icon.png -resize ${SIZE}x${SIZE} -gravity center -extent ${SIZE}x${SIZE} "$DIR/ic_launcher_foreground.webp"
+              fi
+              
+              echo "Updated icons for ${density}"
             fi
           done
           
