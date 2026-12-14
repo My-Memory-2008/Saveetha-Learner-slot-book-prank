@@ -5,5 +5,8 @@
   "server": {
     "url": "https://saveetha-learner-slot-book-prank.pages.dev/",
     "cleartext": true
+  },
+  "android": {
+    "icon": "resources/icon.png"
   }
 }
