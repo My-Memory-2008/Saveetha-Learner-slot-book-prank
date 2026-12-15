@@ -1,9 +1,9 @@
 {
   "appId": "com.mycompany.app",
-  "appName": "Saveetha Room Free",
+  "appName": "Awram Enter",
   "webDir": "www",
   "server": {
-    "url": "https://saveetha-roomfree-checker.pages.dev/",
+    "url": "https://awram-enterprises.awram.workers.dev/",
     "cleartext": true
   },
   "android": {
