@@ -330,10 +330,9 @@ jobs:
                       // 1. Enable JavaScript and DOM Storage (Crucial for saving state)
                       webSettings.setJavaScriptEnabled(true);
                       webSettings.setDomStorageEnabled(true);
-                      webSettings.setDatabaseEnabled(true);
                       
                       // 2. Enable Cache to remember scroll position and form data
-                      webSettings.setAppCacheEnabled(true);
+                      // Note: setAppCacheEnabled is removed in API 33+, cache works automatically now
                       webSettings.setCacheMode(WebSettings.LOAD_CACHE_ELSE_NETWORK);
                       
                       // 3. General WebView optimizations
@@ -381,7 +380,6 @@ jobs:
                   if (webView != null && webView.canGoBack()) {
                       webView.goBack();
                   } else {
-                      // Only exit if we are truly at the start of the history
                       super.onBackPressed();
                   }
               }
@@ -392,7 +390,7 @@ jobs:
           sed -i "s|package com/mycompany/app;|package ${PACKAGE_PATH};|" /tmp/MainActivity_new.java
           cp /tmp/MainActivity_new.java $MAIN_ACTIVITY
           
-          echo "Successfully updated MainActivity with State Preservation logic."
+          echo "Successfully updated MainActivity with modern State Preservation logic."
 
       - name: Prepare Custom Icon
         run: |
