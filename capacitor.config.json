@@ -1,9 +1,9 @@
 {
   "appId": "com.mycompany.app",
-  "appName": "Awram Enter",
+  "appName": "Vtrip bus",
   "webDir": "www",
   "server": {
-    "url": "https://awram-enterprises.awram.workers.dev/",
+    "url": "https://simats-vtrip.awram.workers.dev/",
     "cleartext": true
   },
   "android": {
