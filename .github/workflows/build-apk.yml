@@ -187,17 +187,17 @@ jobs:
           
           echo "Updating configuration in: $CONFIG_FILE"
 
-          # Update appId in JSON (handles both "appId": "value" formats)
-          sed -i "s/\"appId\": *\"[^\"]*\"/\"appId\": \"${{ github.event.inputs.package_name }}\"/" $CONFIG_FILE
+          # Update appId in JSON using | as separator to avoid issues with dots/slashes
+          sed -i "s|\"appId\": *\"[^\"]*\"|\"appId\": \"${{ github.event.inputs.package_name }}\"|" $CONFIG_FILE
           
           # Update appName in JSON
-          sed -i "s/\"appName\": *\"[^\"]*\"/\"appName\": \"${{ github.event.inputs.app_name }}\"/" $CONFIG_FILE
+          sed -i "s|\"appName\": *\"[^\"]*\"|\"appName\": \"${{ github.event.inputs.app_name }}\"|" $CONFIG_FILE
           
           # Update android/app/build.gradle
-          sed -i "s/applicationId \".*\"/applicationId \"${{ github.event.inputs.package_name }}\"/" android/app/build.gradle
+          sed -i "s|applicationId \".*\"|applicationId \"${{ github.event.inputs.package_name }}\"|" android/app/build.gradle
           
           # Update strings.xml for the visible App Name
-          sed -i "s/<string name=\"app_name\">.*<\/string>/<string name=\"app_name\">${{ github.event.inputs.app_name }}<\/string>/" android/app/src/main/res/values/strings.xml
+          sed -i "s|<string name=\"app_name\">.*</string>|<string name=\"app_name\">${{ github.event.inputs.app_name }}</string>|" android/app/src/main/res/values/strings.xml
 
           # Verify changes
           echo "Updated Capacitor Config:"
