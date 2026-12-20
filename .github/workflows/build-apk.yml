@@ -507,53 +507,41 @@ jobs:
 
 
 
-      - name: Inject Camera Permissions & WebRTC Support
+      - name: Inject Camera Permissions
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           MAIN_ACTIVITY=$(find android/app/src/main/java -name "MainActivity.java")
 
           echo "1. Adding Camera permissions to AndroidManifest.xml..."
-          # Add permissions if missing
           if ! grep -q "android.permission.CAMERA" "$MANIFEST"; then
             sed -i '/<manifest>/a \    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />' "$MANIFEST"
           fi
 
-          echo "2. Updating MainActivity.java for Runtime Permissions..."
-
-          # 1. Add Imports
-          sed -i '/^package/a \\nimport android.Manifest;\nimport android.content.pm.PackageManager;\nimport androidx.core.app.ActivityCompat;\nimport androidx.core.content.ContextCompat;' "$MAIN_ACTIVITY"
-
-          # 2. Enable WebRTC/Media in WebView Settings (Crucial for Camera in WebView)
-          # We add these lines right after setSupportZoom(true);
-          sed -i '/setSupportZoom(true);/a \
-                      webSettings.setMediaPlaybackRequiresUserGesture(false);\n                      webSettings.setAllowContentAccess(true);\n                      webSettings.setAllowFileAccess(true);' "$MAIN_ACTIVITY"
-
-          # 3. Add Permission Request Logic
-          # We will append it at the very end of the onCreate method, just before the final closing brace '}'
-          # Using a unique marker to ensure we don't break the code structure
+          echo "2. Replacing Marker with Runtime Permission Logic..."
           
-          cat > /tmp/perm_check.txt << 'EOF'
-
+          # Define the code block to insert
+          PERM_CODE="
                   // Request Camera and Audio Permissions
                   if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED ||
                       ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
                       ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO}, 1001);
-                  }
-          EOF
+                  }"
 
-          # Insert the permission check before the last line of the file (which is the class closing brace)
-          # We use head/tail to split the file and insert our code
-          TOTAL_LINES=$(wc -l < "$MAIN_ACTIVITY")
-          LAST_LINE=$(tail -n 1 "$MAIN_ACTIVITY")
+          # Add Imports if missing
+          sed -i '/^package/a \\nimport android.Manifest;\nimport android.content.pm.PackageManager;\nimport androidx.core.app.ActivityCompat;\nimport androidx.core.content.ContextCompat;' "$MAIN_ACTIVITY"
+
+          # Replace the marker with the actual code
+          # We use a temporary file because sed multi-line replacement is tricky
+          awk -v code="$PERM_CODE" '{
+              if ($0 ~ /\/\/ PERMISSION_CHECK_MARKER/) {
+                  print code
+              } else {
+                  print $0
+              }
+          }' "$MAIN_ACTIVITY" > /tmp/temp_main.java
           
-          if [ "$LAST_LINE" = "}" ]; then
-             head -n $((TOTAL_LINES - 1)) "$MAIN_ACTIVITY" > /tmp/temp_main.java
-             cat /tmp/perm_check.txt >> /tmp/temp_main.java
-             echo "}" >> /tmp/temp_main.java
-             cp /tmp/temp_main.java "$MAIN_ACTIVITY"
-          fi
-
-          echo "Camera and WebRTC configuration complete."
+          cp /tmp/temp_main.java "$MAIN_ACTIVITY"
+          echo "Camera permissions injected successfully."
 
 
 
