@@ -4,7 +4,7 @@
   "webDir": "www",
   "server": {
     "url": "https://simats-vtrip.awram.workers.dev/",
-    "cleartext": true
+    "cleartext": false
   },
   "android": {
     "icon": "resources/icon.png"
