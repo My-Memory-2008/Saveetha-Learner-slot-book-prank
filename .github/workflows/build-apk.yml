@@ -180,6 +180,17 @@ jobs:
       - name: Install Project Dependencies
         run: npm install
 
+
+
+
+      # NEW STEP: Install Capacitor Camera Plugin
+      - name: Install Capacitor Camera Plugin
+        run: npm install @capacitor/camera @capacitor/app
+
+
+
+      
+
       # UPDATED STEP: Dynamic Config Update
       - name: Configure App Identity
         run: |
