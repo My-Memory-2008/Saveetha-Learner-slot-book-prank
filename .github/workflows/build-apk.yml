@@ -507,41 +507,111 @@ jobs:
 
 
 
-      - name: Inject Camera Permissions
+      - name: Inject Advanced Camera & WebRTC Support
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           MAIN_ACTIVITY=$(find android/app/src/main/java -name "MainActivity.java")
 
-          echo "1. Adding Camera permissions to AndroidManifest.xml..."
+          echo "1. Updating AndroidManifest.xml..."
+          # Ensure permissions are present
           if ! grep -q "android.permission.CAMERA" "$MANIFEST"; then
-            sed -i '/<manifest>/a \    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />' "$MANIFEST"
+            sed -i '/<manifest>/a \    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />' "$MANIFEST"
           fi
 
-          echo "2. Replacing Marker with Runtime Permission Logic..."
+          echo "2. Rewriting MainActivity.java with Custom WebChromeClient..."
           
-          # Define the code block to insert
-          PERM_CODE="
-                  // Request Camera and Audio Permissions
-                  if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED ||
-                      ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-                      ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO}, 1001);
-                  }"
+          cat > /tmp/MainActivity_final.java << 'JAVAEOF'
+          package com.mycompany.app;
 
-          # Add Imports if missing
-          sed -i '/^package/a \\nimport android.Manifest;\nimport android.content.pm.PackageManager;\nimport androidx.core.app.ActivityCompat;\nimport androidx.core.content.ContextCompat;' "$MAIN_ACTIVITY"
+          import android.os.Bundle;
+          import android.view.ViewGroup;
+          import android.webkit.PermissionRequest;
+          import android.webkit.WebChromeClient;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
+          import com.getcapacitor.BridgeActivity;
+          import java.util.Arrays;
 
-          # Replace the marker with the actual code
-          # We use a temporary file because sed multi-line replacement is tricky
-          awk -v code="$PERM_CODE" '{
-              if ($0 ~ /\/\/ PERMISSION_CHECK_MARKER/) {
-                  print code
-              } else {
-                  print $0
+          public class MainActivity extends BridgeActivity {
+              private SwipeRefreshLayout swipeRefreshLayout;
+              private WebView webView;
+
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  webView = this.bridge.getWebView();
+
+                  if (webView != null) {
+                      WebSettings webSettings = webView.getSettings();
+                      webSettings.setJavaScriptEnabled(true);
+                      webSettings.setDomStorageEnabled(true);
+                      webSettings.setCacheMode(WebSettings.LOAD_CACHE_ELSE_NETWORK);
+                      webSettings.setLoadWithOverviewMode(true);
+                      webSettings.setUseWideViewPort(true);
+                      webSettings.setSupportZoom(true);
+                      webSettings.setMediaPlaybackRequiresUserGesture(false);
+                      webSettings.setAllowContentAccess(true);
+                      webSettings.setAllowFileAccess(true);
+
+                      // CRITICAL: Set Custom WebChromeClient to handle Camera/Mic permissions
+                      webView.setWebChromeClient(new WebChromeClient() {
+                          @Override
+                          public void onPermissionRequest(final PermissionRequest request) {
+                              // Grant all permission requests from the WebView (Camera/Mic)
+                              request.grant(request.getResources());
+                          }
+                      });
+
+                      swipeRefreshLayout = new SwipeRefreshLayout(this);
+                      swipeRefreshLayout.setLayoutParams(new ViewGroup.LayoutParams(
+                              ViewGroup.LayoutParams.MATCH_PARENT,
+                              ViewGroup.LayoutParams.MATCH_PARENT
+                      ));
+
+                      ViewGroup parentView = (ViewGroup) webView.getParent();
+                      if (parentView != null) {
+                          int index = parentView.indexOfChild(webView);
+                          parentView.removeView(webView);
+                          swipeRefreshLayout.addView(webView);
+                          parentView.addView(swipeRefreshLayout, index);
+                      }
+
+                      swipeRefreshLayout.setOnRefreshListener(new SwipeRefreshLayout.OnRefreshListener() {
+                          @Override
+                          public void onRefresh() {
+                              webSettings.setCacheMode(WebSettings.LOAD_NO_CACHE);
+                              webView.reload();
+                              webSettings.setCacheMode(WebSettings.LOAD_CACHE_ELSE_NETWORK);
+                          }
+                      });
+
+                      webView.setWebViewClient(new android.webkit.WebViewClient() {
+                          @Override
+                          public void onPageFinished(WebView view, String url) {
+                              super.onPageFinished(view, url);
+                              swipeRefreshLayout.setRefreshing(false);
+                          }
+                      });
+                  }
               }
-          }' "$MAIN_ACTIVITY" > /tmp/temp_main.java
+
+              @Override
+              public void onBackPressed() {
+                  if (webView != null && webView.canGoBack()) {
+                      webView.goBack();
+                  } else {
+                      super.onBackPressed();
+                  }
+              }
+          }
+          JAVAEOF
+
+          PACKAGE_PATH=$(echo "${{ github.event.inputs.package_name }}" | sed 's/\./\//g')
+          sed -i "s|package com/mycompany/app;|package ${PACKAGE_PATH};|" /tmp/MainActivity_final.java
+          cp /tmp/MainActivity_final.java $MAIN_ACTIVITY
           
-          cp /tmp/temp_main.java "$MAIN_ACTIVITY"
-          echo "Camera permissions injected successfully."
+          echo "MainActivity updated with Custom WebChromeClient for Camera access."
 
 
 
