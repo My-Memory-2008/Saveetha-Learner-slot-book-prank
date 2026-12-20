@@ -407,6 +407,54 @@ jobs:
         run: npx cap sync android
 
 
+
+
+
+      # NEW STEP: Inject Camera Permissions and Runtime Logic
+      - name: Inject Camera Permissions
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          MAIN_ACTIVITY=$(find android/app/src/main/java -name "MainActivity.java")
+
+          echo "Adding Camera permissions to AndroidManifest.xml..."
+          
+          # Add Camera Permission if not already present
+          if ! grep -q "android.permission.CAMERA" "$MANIFEST"; then
+            sed -i '/<manifest>/a \    <uses-permission android:name="android.permission.CAMERA" />' "$MANIFEST"
+            sed -i '/<manifest>/a \    <uses-feature android:name="android.hardware.camera" android:required="false" />' "$MANIFEST"
+          fi
+
+          echo "Adding Runtime Permission Request to MainActivity.java..."
+
+          # Create a temporary file with the permission logic
+          cat > /tmp/PermissionHelper.txt << 'EOF'
+          import android.Manifest;
+          import android.content.pm.PackageManager;
+          import androidx.core.app.ActivityCompat;
+          import androidx.core.content.ContextCompat;
+
+          // Inside onCreate, after webView setup:
+          if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+              ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.CAMERA}, 1001);
+          }
+          EOF
+
+          # Insert the imports at the top of the file (after the package line)
+          sed -i '/^package/a \\nimport android.Manifest;\nimport android.content.pm.PackageManager;\nimport androidx.core.app.ActivityCompat;\nimport androidx.core.content.ContextCompat;' "$MAIN_ACTIVITY"
+
+          # Insert the permission check inside onCreate, just before the closing brace of the method
+          # We look for the last line of onCreate which is usually the closing brace '}'
+          # A safer way is to insert it after the webView setup block
+          sed -i '/swipeRefreshLayout.setRefreshing(false);/a \\n                    
+          // Request Camera Permission\n                    if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {\n                        ActivityCompat.requestPermissions(MainActivity.this, new String[]{Manifest.permission.CAMERA}, 1001);\n                    }' "$MAIN_ACTIVITY"
+
+          echo "Camera permissions injected successfully."
+
+
+
+
+
+
        # NEW STEP: Forcefully Replace Default Icons with Custom Logo
       - name: Inject Custom App Icon (Adaptive & Legacy)
         run: |
