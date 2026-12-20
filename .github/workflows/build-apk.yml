@@ -183,9 +183,8 @@ jobs:
 
 
 
-      # NEW STEP: Install Capacitor Camera Plugin
-      - name: Install Capacitor Camera Plugin
-        run: npm install @capacitor/camera @capacitor/app
+      - name: Install Capacitor Plugins
+        run: npm install @capacitor/camera@^8.0.0 @capacitor/app@^8.0.0
 
 
 
